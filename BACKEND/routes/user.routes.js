@@ -9,4 +9,9 @@ router.post('/register', [
     body('password').isLength({ min: 6 }).withMessage('Cryptographic security requirements dictate min 6 lengths.')
 ], userController.registerUser);
 
+router.post('/login',[
+    body('email').isEmail().withMessage('Invalid email'),
+    body('password').isLength({ min: 6 }).withMessage('Cryptographic security requirements dictate min 6 lengths.')
+], userController.loginUser);
+
 module.exports = router;

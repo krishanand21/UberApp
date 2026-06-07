@@ -1,2 +1,5 @@
 name: Globals
-values: []
+values:
+  - key: baseurl
+    value: ''
+    enabled: true

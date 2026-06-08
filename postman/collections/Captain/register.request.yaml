@@ -1,33 +1,16 @@
 $kind: http-request
-url: "{{baseurl}}/captains/register"
+name: register
+url: "{{baseurl}}/captains/login"
 method: POST
 body:
   type: json
   content: "{\r
 
-    \  \"fullname\": {\r
+    \  \r
 
-    \    \"firstname\": \"test_captain_firstname\",\r
+    \  \"email\": \"test3_email@gmail.com\",\r
 
-    \    \"lastname\": \"test_captain_lastname\"\r
+    \  \"password\": \"test_captain\"\r
 
-    \  },\r
-
-    \  \"email\": \"test2_email@gmail.com\",\r
-
-    \  \"password\": \"test_captain\",\r
-
-    \  \"vehicle\": {\r
-
-    \    \"color\": \"red\",\r
-
-    \    \"plate\": \"MP 04 XY 6204\",\r
-
-    \    \"capacity\": 3,\r
-
-    \    \"vehicleType\": \"car\"\r
-
-    \  }\r
-
-    }"
+    \  }\r\n"
 order: 1780932889495

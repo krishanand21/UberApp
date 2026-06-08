@@ -1061,3 +1061,652 @@ const registerCaptain = async () => {
 5. Click **Send**
 
 ---
+
+## 6. Captain Login Endpoint
+
+#### **POST** `/captains/login`
+
+---
+
+### Description
+This endpoint allows captains to log in to the UBER application. It validates the provided credentials against stored data, compares the hashed password using bcrypt, and returns a JWT authentication token along with captain information. The token is also stored as a secure cookie for session management.
+
+---
+
+### Request Method
+- **HTTP Method:** `POST`
+- **Base URL:** `/captains`
+- **Endpoint:** `/login`
+- **Full URL:** `POST /captains/login`
+
+---
+
+### Request Headers
+```
+Content-Type: application/json
+```
+
+---
+
+### Request Body
+
+The request body must be sent as **JSON** with the following structure:
+
+```json
+{
+  "email": "string (required, valid email format)",
+  "password": "string (required, minimum 6 characters)"
+}
+```
+
+#### Field Requirements
+
+| Field | Type | Required | Validation Rules | Description |
+|-------|------|----------|------------------|-------------|
+| `email` | String | ✅ Yes | Valid email format | Captain's registered email address |
+| `password` | String | ✅ Yes | Min 6 characters | Captain's account password (must match hashed password in database) |
+
+---
+
+### Request Example
+
+```bash
+curl -X POST http://localhost:3000/captains/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "rajesh.kumar@example.com",
+    "password": "securepass123"
+  }'
+```
+
+---
+
+### Response
+
+#### Success Response (200 OK)
+
+**Status Code:** `200`
+
+**Response Body:**
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NzAwMDAwMDAwMDAwMDAwMDAwMDAwMDEiLCJpYXQiOjE3MjQ1MDk0MzUsImV4cCI6MTcyNDU5NTgzNX0...",
+  "captain": {
+    "_id": "670000000000000000000001",
+    "fullname": {
+      "firstname": "Rajesh",
+      "lastname": "Kumar"
+    },
+    "email": "rajesh.kumar@example.com",
+    "vehicle": {
+      "color": "White",
+      "plate": "MH-01-AB-1234",
+      "capacity": 4,
+      "vehicleType": "car"
+    },
+    "status": "inactive",
+    "location": null,
+    "__v": 0
+  }
+}
+```
+
+---
+
+#### Error Responses
+
+##### 1. Validation Error (400 Bad Request)
+
+**Status Code:** `400`
+
+**Scenario:** When validation fails (invalid email format or password less than 6 characters)
+
+**Response Body:**
+```json
+{
+  "errors": [
+    {
+      "param": "email",
+      "msg": "Invalid email",
+      "value": "invalid-email"
+    }
+  ]
+}
+```
+
+##### 2. Validation Errors - Specific Cases
+
+| Error Message | Cause | Fix |
+|---------------|-------|-----|
+| `Invalid email` | Email is not in valid format | Provide a valid email address |
+| `Cryptographic security requirements dictate min 6 lengths.` | Password is less than 6 characters | Use a password with minimum 6 characters |
+
+##### 3. Invalid Credentials (401 Unauthorized)
+
+**Status Code:** `401`
+
+**Scenario:** Email not found in database or password does not match
+
+**Response Body:**
+```json
+{
+  "message": "Invalid Email or Password"
+}
+```
+
+##### 4. Missing Required Fields (400 Bad Request)
+
+**Status Code:** `400`
+
+**Scenario:** Email or password is not provided in the request body
+
+**Response Body:**
+```json
+{
+  "errors": [
+    {
+      "param": "email",
+      "msg": "Invalid email",
+      "value": ""
+    },
+    {
+      "param": "password",
+      "msg": "Cryptographic security requirements dictate min 6 lengths.",
+      "value": ""
+    }
+  ]
+}
+```
+
+---
+
+### Status Codes Reference
+
+| Status Code | Meaning | Scenario |
+|-------------|---------|----------|
+| `200` | OK | Captain successfully logged in, token generated |
+| `400` | Bad Request | Validation failed or missing required fields |
+| `401` | Unauthorized | Invalid email or password |
+
+---
+
+### Security Features
+
+1. **Password Comparison:** Passwords are compared using bcrypt with the hashed password stored in the database
+2. **JWT Token:** Authentication token is generated using JWT with 24-hour expiration
+3. **Secure Cookie:** Token is also stored as a secure cookie (`token`) for automatic inclusion in subsequent requests
+4. **Email Validation:** Email format is validated before checking credentials
+5. **Generic Error Messages:** Returns generic "Invalid Email or Password" to prevent email enumeration attacks
+
+---
+
+### Notes
+
+- Both email and password are required for login
+- The login endpoint does not create new captains; use `/captains/register` for captain registration
+- If credentials are valid, the token is automatically set as a cookie and should be included in subsequent authenticated requests
+- Token expiration is set to 24 hours from the time of login
+- The password is never returned in the response for security reasons
+
+---
+
+### Example Usage
+
+#### Using JavaScript (Fetch API)
+
+```javascript
+const loginCaptain = async () => {
+  try {
+    const response = await fetch('/captains/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        email: 'rajesh.kumar@example.com',
+        password: 'securepass123'
+      })
+    });
+
+    const data = await response.json();
+    
+    if (response.ok) {
+      console.log('Captain login successful!');
+      console.log('Token:', data.token);
+      localStorage.setItem('captainToken', data.token);
+      localStorage.setItem('captain', JSON.stringify(data.captain));
+      // Navigate to dashboard
+    } else {
+      console.log('Login failed:', data.message || data.errors);
+    }
+  } catch (error) {
+    console.error('Error:', error);
+  }
+};
+```
+
+#### Using Postman
+
+1. Set request method to **POST**
+2. Enter URL: `http://localhost:3000/captains/login`
+3. Go to **Headers** tab and ensure `Content-Type: application/json`
+4. Go to **Body** tab, select **raw** and **JSON**
+5. Paste the request body example
+6. Click **Send**
+
+---
+
+## 7. Captain Profile Endpoint
+
+#### **GET** `/captains/profile`
+
+---
+
+### Description
+This endpoint retrieves the complete profile information of the authenticated captain. It requires a valid JWT token for authentication and returns the captain's full details including personal information and vehicle details.
+
+---
+
+### Request Method
+- **HTTP Method:** `GET`
+- **Base URL:** `/captains`
+- **Endpoint:** `/profile`
+- **Full URL:** `GET /captains/profile`
+
+---
+
+### Request Headers
+```
+Content-Type: application/json
+Authorization: Bearer <jwt_token>
+```
+
+OR (if token is stored as cookie):
+```
+Content-Type: application/json
+Cookie: token=<jwt_token>
+```
+
+---
+
+### Authentication Required
+✅ **Yes** - This endpoint requires authentication via JWT token. The token can be provided either:
+1. In the `Authorization` header as `Bearer <token>`
+2. As a `token` cookie
+
+---
+
+### Request Body
+No request body is required for this endpoint.
+
+---
+
+### Request Example
+
+```bash
+curl -X GET http://localhost:3000/captains/profile \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+OR using cookies:
+
+```bash
+curl -X GET http://localhost:3000/captains/profile \
+  -H "Content-Type: application/json" \
+  -b "token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+---
+
+### Response
+
+#### Success Response (200 OK)
+
+**Status Code:** `200`
+
+**Response Body:**
+```json
+{
+  "_id": "670000000000000000000001",
+  "fullname": {
+    "firstname": "Rajesh",
+    "lastname": "Kumar"
+  },
+  "email": "rajesh.kumar@example.com",
+  "vehicle": {
+    "color": "White",
+    "plate": "MH-01-AB-1234",
+    "capacity": 4,
+    "vehicleType": "car"
+  },
+  "status": "inactive",
+  "location": null,
+  "__v": 0
+}
+```
+
+---
+
+#### Error Responses
+
+##### 1. Missing Token (401 Unauthorized)
+
+**Status Code:** `401`
+
+**Scenario:** No token provided in Authorization header or cookies
+
+**Response Body:**
+```json
+{
+  "message": "Unauthorized"
+}
+```
+
+##### 2. Invalid Token (401 Unauthorized)
+
+**Status Code:** `401`
+
+**Scenario:** Token is malformed, expired, or invalid
+
+**Response Body:**
+```json
+{
+  "message": "Unauthorized"
+}
+```
+
+##### 3. Blacklisted Token (401 Unauthorized)
+
+**Status Code:** `401`
+
+**Scenario:** Token has been blacklisted (captain logged out)
+
+**Response Body:**
+```json
+{
+  "message": "Unauthorized"
+}
+```
+
+##### 4. Captain Not Found (401 Unauthorized)
+
+**Status Code:** `401`
+
+**Scenario:** Captain ID from token does not exist in database
+
+**Response Body:**
+```json
+{
+  "message": "Unauthorized"
+}
+```
+
+---
+
+### Status Codes Reference
+
+| Status Code | Meaning | Scenario |
+|-------------|---------|----------|
+| `200` | OK | Profile retrieved successfully |
+| `401` | Unauthorized | Missing token, invalid token, expired token, or captain not found |
+
+---
+
+### Security Features
+
+1. **JWT Verification:** Token is verified using the JWT_SECRET environment variable
+2. **Token Blacklist Check:** Verifies token is not in the blacklist (not previously logged out)
+3. **Database Validation:** Captain ID is validated against the database
+4. **No Sensitive Data Leak:** Only authorized captain data is returned
+
+---
+
+### Notes
+
+- This endpoint is protected and requires authentication
+- Token can be provided in either Authorization header (preferred) or as a cookie
+- The response returns all captain information except the password
+- Status field indicates captain availability: `inactive` or `active`
+- Location will be null if the captain has not started a ride
+
+---
+
+### Example Usage
+
+#### Using JavaScript (Fetch API)
+
+```javascript
+const getCaptainProfile = async () => {
+  try {
+    const token = localStorage.getItem('captainToken');
+    
+    const response = await fetch('/captains/profile', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    const data = await response.json();
+    
+    if (response.ok) {
+      console.log('Captain profile retrieved:', data);
+      // Display captain information on dashboard
+    } else {
+      console.log('Failed to retrieve profile:', data.message);
+      // Redirect to login if unauthorized
+    }
+  } catch (error) {
+    console.error('Error:', error);
+  }
+};
+```
+
+#### Using Postman
+
+1. Set request method to **GET**
+2. Enter URL: `http://localhost:3000/captains/profile`
+3. Go to **Headers** tab
+4. Add header: `Authorization` with value `Bearer <your_jwt_token>`
+5. Click **Send**
+
+---
+
+## 8. Captain Logout Endpoint
+
+#### **GET** `/captains/logout`
+
+---
+
+### Description
+This endpoint logs out the authenticated captain by adding their JWT token to a blacklist, preventing further use of that token. The session cookie is also cleared on the client side. This is a secure logout mechanism that invalidates the current session.
+
+---
+
+### Request Method
+- **HTTP Method:** `GET`
+- **Base URL:** `/captains`
+- **Endpoint:** `/logout`
+- **Full URL:** `GET /captains/logout`
+
+---
+
+### Request Headers
+```
+Content-Type: application/json
+Authorization: Bearer <jwt_token>
+```
+
+OR (if token is stored as cookie):
+```
+Content-Type: application/json
+Cookie: token=<jwt_token>
+```
+
+---
+
+### Authentication Required
+✅ **Yes** - This endpoint requires authentication via JWT token. The token can be provided either:
+1. In the `Authorization` header as `Bearer <token>`
+2. As a `token` cookie
+
+---
+
+### Request Body
+No request body is required for this endpoint.
+
+---
+
+### Request Example
+
+```bash
+curl -X GET http://localhost:3000/captains/logout \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+OR using cookies:
+
+```bash
+curl -X GET http://localhost:3000/captains/logout \
+  -H "Content-Type: application/json" \
+  -b "token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+---
+
+### Response
+
+#### Success Response (200 OK)
+
+**Status Code:** `200`
+
+**Response Body:**
+```json
+{
+  "message": "Logged out"
+}
+```
+
+---
+
+#### Error Responses
+
+##### 1. Missing Token (401 Unauthorized)
+
+**Status Code:** `401`
+
+**Scenario:** No token provided in Authorization header or cookies
+
+**Response Body:**
+```json
+{
+  "message": "Unauthorized"
+}
+```
+
+##### 2. Invalid Token (401 Unauthorized)
+
+**Status Code:** `401`
+
+**Scenario:** Token is malformed, expired, or invalid
+
+**Response Body:**
+```json
+{
+  "message": "Unauthorized"
+}
+```
+
+##### 3. Blacklisted Token (401 Unauthorized)
+
+**Status Code:** `401`
+
+**Scenario:** Token has already been blacklisted (captain already logged out)
+
+**Response Body:**
+```json
+{
+  "message": "Unauthorized"
+}
+```
+
+---
+
+### Status Codes Reference
+
+| Status Code | Meaning | Scenario |
+|-------------|---------|----------|
+| `200` | OK | Captain successfully logged out, token blacklisted |
+| `401` | Unauthorized | Missing token, invalid token, or already blacklisted |
+
+---
+
+### Security Features
+
+1. **Token Blacklist:** Token is added to blacklist collection to prevent reuse
+2. **Cookie Clearing:** Session cookie is cleared on the client side
+3. **Permanent Invalidation:** Tokens cannot be reused after logout, even if valid before
+4. **JWT Verification:** Token is verified before adding to blacklist
+5. **Session Termination:** Immediate session termination for enhanced security
+
+---
+
+### Notes
+
+- This endpoint invalidates the current session immediately
+- The captain must log in again to continue using the application
+- Token is added to the blacklist and cannot be reused
+- All subsequent requests with the same token will be rejected with 401 Unauthorized
+- Captain should clear the token from client-side storage (localStorage, sessionStorage)
+- The `token` cookie is automatically cleared on the server side
+
+---
+
+### Example Usage
+
+#### Using JavaScript (Fetch API)
+
+```javascript
+const logoutCaptain = async () => {
+  try {
+    const token = localStorage.getItem('captainToken');
+    
+    const response = await fetch('/captains/logout', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    const data = await response.json();
+    
+    if (response.ok) {
+      console.log('Captain logged out successfully');
+      // Clear client-side storage
+      localStorage.removeItem('captainToken');
+      localStorage.removeItem('captain');
+      // Redirect to login page
+      window.location.href = '/login';
+    } else {
+      console.log('Logout failed:', data.message);
+    }
+  } catch (error) {
+    console.error('Error:', error);
+  }
+};
+```
+
+#### Using Postman
+
+1. Set request method to **GET**
+2. Enter URL: `http://localhost:3000/captains/logout`
+3. Go to **Headers** tab
+4. Add header: `Authorization` with value `Bearer <your_jwt_token>`
+5. Click **Send**
+6. Verify response contains `"message": "Logged out"`
+
+---

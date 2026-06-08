@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{baseurl}}/captains/profile"
+method: GET
+body:
+  type: json
+  content: ""
+order: 4479656309796596

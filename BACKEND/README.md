@@ -463,3 +463,316 @@ const loginUser = async () => {
 5. Click **Send**
 
 ---
+
+## 3. User Profile Endpoint
+
+#### **GET** `/users/profile`
+
+---
+
+### Description
+This endpoint retrieves the current authenticated user's profile information. It requires a valid JWT token in the `Authorization` header or cookies and returns the user's details.
+
+---
+
+### Request Method
+- **HTTP Method:** `GET`
+- **Base URL:** `/users`
+- **Endpoint:** `/profile`
+- **Full URL:** `GET /users/profile`
+
+---
+
+### Request Headers
+```
+Authorization: Bearer <JWT_TOKEN>
+```
+or the token can be sent via cookies automatically.
+
+---
+
+### Request Body
+No request body required.
+
+---
+
+### Request Example
+
+```bash
+curl -X GET http://localhost:3000/users/profile \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+---
+
+### Response
+
+#### Success Response (200 OK)
+
+**Status Code:** `200`
+
+**Response Body:**
+```json
+{
+  "_id": "507f1f77bcf86cd799439011",
+  "fullname": {
+    "firstname": "John",
+    "lastname": "Doe"
+  },
+  "email": "john.doe@example.com",
+  "socketId": null,
+  "__v": 0
+}
+```
+
+---
+
+#### Error Responses
+
+##### 1. Missing Authentication Token (401 Unauthorized)
+
+**Status Code:** `401`
+
+**Scenario:** No valid JWT token provided in Authorization header or cookies
+
+**Response Body:**
+```json
+{
+  "message": "Unauthorized"
+}
+```
+
+##### 2. Invalid Token (401 Unauthorized)
+
+**Status Code:** `401`
+
+**Scenario:** Token is expired, malformed, or invalid
+
+**Response Body:**
+```json
+{
+  "message": "Unauthorized"
+}
+```
+
+---
+
+### Status Codes Reference
+
+| Status Code | Meaning | Scenario |
+|-------------|---------|----------|
+| `200` | OK | Profile successfully retrieved |
+| `401` | Unauthorized | Missing, invalid, or expired authentication token |
+
+---
+
+### Security Features
+
+1. **Authentication Required:** This endpoint requires a valid JWT token for access
+2. **Token Verification:** Token is verified before returning user data
+3. **User Isolation:** Users can only access their own profile
+
+---
+
+### Notes
+
+- Authentication token must be included in the `Authorization` header as `Bearer <token>` or via cookies
+- The endpoint returns the authenticated user's complete profile information
+- This endpoint does not modify any data; it is read-only
+
+---
+
+### Example Usage
+
+#### Using JavaScript (Fetch API)
+
+```javascript
+const getUserProfile = async () => {
+  try {
+    const token = localStorage.getItem('token');
+    const response = await fetch('/users/profile', {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    const data = await response.json();
+    
+    if (response.ok) {
+      console.log('Profile retrieved successfully!');
+      console.log('User:', data);
+    } else {
+      console.log('Failed to retrieve profile:', data.message);
+    }
+  } catch (error) {
+    console.error('Error:', error);
+  }
+};
+```
+
+#### Using Postman
+
+1. Set request method to **GET**
+2. Enter URL: `http://localhost:3000/users/profile`
+3. Go to **Headers** tab
+4. Add header: `Authorization: Bearer <your_jwt_token>`
+5. Click **Send**
+
+---
+
+## 4. User Logout Endpoint
+
+#### **GET** `/users/logout`
+
+---
+
+### Description
+This endpoint logs out the current authenticated user by clearing their authentication token and blacklisting it to prevent reuse. It requires a valid JWT token.
+
+---
+
+### Request Method
+- **HTTP Method:** `GET`
+- **Base URL:** `/users`
+- **Endpoint:** `/logout`
+- **Full URL:** `GET /users/logout`
+
+---
+
+### Request Headers
+```
+Authorization: Bearer <JWT_TOKEN>
+```
+or the token can be sent via cookies automatically.
+
+---
+
+### Request Body
+No request body required.
+
+---
+
+### Request Example
+
+```bash
+curl -X GET http://localhost:3000/users/logout \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+---
+
+### Response
+
+#### Success Response (200 OK)
+
+**Status Code:** `200`
+
+**Response Body:**
+```json
+{
+  "message": "Logged out"
+}
+```
+
+---
+
+#### Error Responses
+
+##### 1. Missing Authentication Token (401 Unauthorized)
+
+**Status Code:** `401`
+
+**Scenario:** No valid JWT token provided in Authorization header or cookies
+
+**Response Body:**
+```json
+{
+  "message": "Unauthorized"
+}
+```
+
+##### 2. Invalid Token (401 Unauthorized)
+
+**Status Code:** `401`
+
+**Scenario:** Token is expired, malformed, or invalid
+
+**Response Body:**
+```json
+{
+  "message": "Unauthorized"
+}
+```
+
+---
+
+### Status Codes Reference
+
+| Status Code | Meaning | Scenario |
+|-------------|---------|----------|
+| `200` | OK | User successfully logged out |
+| `401` | Unauthorized | Missing, invalid, or expired authentication token |
+
+---
+
+### Security Features
+
+1. **Authentication Required:** This endpoint requires a valid JWT token for access
+2. **Token Blacklisting:** Logged-out tokens are blacklisted to prevent reuse
+3. **Cookie Clearing:** Authentication cookies are cleared on the client side
+4. **Session Invalidation:** Token becomes invalid for future authenticated requests
+
+---
+
+### Notes
+
+- Authentication token must be included in the `Authorization` header as `Bearer <token>` or via cookies
+- After logout, the token is blacklisted and cannot be used for future requests
+- The `token` cookie is cleared automatically
+- Subsequent requests with the blacklisted token will be rejected with a 401 Unauthorized response
+
+---
+
+### Example Usage
+
+#### Using JavaScript (Fetch API)
+
+```javascript
+const logoutUser = async () => {
+  try {
+    const token = localStorage.getItem('token');
+    const response = await fetch('/users/logout', {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    const data = await response.json();
+    
+    if (response.ok) {
+      console.log('Logout successful!');
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      // Redirect to login page
+      window.location.href = '/login';
+    } else {
+      console.log('Logout failed:', data.message);
+    }
+  } catch (error) {
+    console.error('Error:', error);
+  }
+};
+```
+
+#### Using Postman
+
+1. Set request method to **GET**
+2. Enter URL: `http://localhost:3000/users/logout`
+3. Go to **Headers** tab
+4. Add header: `Authorization: Bearer <your_jwt_token>`
+5. Click **Send**
+6. You will receive a success message confirming logout
+
+---

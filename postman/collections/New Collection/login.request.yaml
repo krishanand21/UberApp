@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseurl}}/users/login"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\": \"test@test.com\",\r
+
+    \    \"password\": \"test_password\"\r
+
+    }"
+order: 1780840958856

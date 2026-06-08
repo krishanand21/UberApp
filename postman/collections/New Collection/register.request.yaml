@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseurl}}/users/register"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"fullname\":{\r
+
+    \        \"firstname\": \"test2_firstname\",\r
+
+    \        \"lastname\": \"test2_lastname\"\r
+
+    \    },\r
+
+    \    \"email\": \"test2@test.com\",\r
+
+    \    \"password\": \"test2_password\"\r
+
+    }"
+order: 1950913406737415

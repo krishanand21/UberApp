@@ -1,0 +1,33 @@
+$kind: http-request
+url: "{{baseurl}}/captains/register"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"fullname\": {\r
+
+    \    \"firstname\": \"test_captain_firstname\",\r
+
+    \    \"lastname\": \"test_captain_lastname\"\r
+
+    \  },\r
+
+    \  \"email\": \"test2_email@gmail.com\",\r
+
+    \  \"password\": \"test_captain\",\r
+
+    \  \"vehicle\": {\r
+
+    \    \"color\": \"red\",\r
+
+    \    \"plate\": \"MP 04 XY 6204\",\r
+
+    \    \"capacity\": 3,\r
+
+    \    \"vehicleType\": \"car\"\r
+
+    \  }\r
+
+    }"
+order: 1780932889495

@@ -776,3 +776,288 @@ const logoutUser = async () => {
 6. You will receive a success message confirming logout
 
 ---
+
+## 5. Captain Registration Endpoint
+
+#### **POST** `/captains/register`
+
+---
+
+### Description
+This endpoint allows captains to register a new account in the UBER application. It validates the provided credentials and vehicle information, hashes the password using bcrypt, creates a new captain in the database, and returns a JWT authentication token along with captain information.
+
+---
+
+### Request Method
+- **HTTP Method:** `POST`
+- **Base URL:** `/captains`
+- **Endpoint:** `/register`
+- **Full URL:** `POST /captains/register`
+
+---
+
+### Request Headers
+```
+Content-Type: application/json
+```
+
+---
+
+### Request Body
+
+The request body must be sent as **JSON** with the following structure:
+
+```json
+{
+  "fullname": {
+    "firstname": "string (required, minimum 3 characters)",
+    "lastname": "string (optional, minimum 3 characters if provided)"
+  },
+  "email": "string (required, valid email format, unique)",
+  "password": "string (required, minimum 6 characters)",
+  "vehicle": {
+    "color": "string (required, minimum 3 characters)",
+    "plate": "string (required, minimum 3 characters)",
+    "capacity": "number (required, minimum 1)",
+    "vehicleType": "string (required, must be 'car', 'motorcycle', or 'auto')"
+  }
+}
+```
+
+#### Field Requirements
+
+| Field | Type | Required | Validation Rules | Description |
+|-------|------|----------|------------------|-------------|
+| `fullname.firstname` | String | ✅ Yes | Min 3 characters | Captain's first name |
+| `fullname.lastname` | String | ❌ No | Min 3 characters if provided | Captain's last name |
+| `email` | String | ✅ Yes | Valid email format, unique | Captain's email address (must be unique in database) |
+| `password` | String | ✅ Yes | Min 6 characters | Captain's account password (will be hashed with bcrypt) |
+| `vehicle.color` | String | ✅ Yes | Min 3 characters | Vehicle color |
+| `vehicle.plate` | String | ✅ Yes | Min 3 characters | Vehicle license plate |
+| `vehicle.capacity` | Number | ✅ Yes | Min 1 | Number of passengers the vehicle can accommodate |
+| `vehicle.vehicleType` | String | ✅ Yes | Must be 'car', 'motorcycle', or 'auto' | Type of vehicle |
+
+---
+
+### Request Example
+
+```bash
+curl -X POST http://localhost:3000/captains/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "fullname": {
+      "firstname": "Rajesh",
+      "lastname": "Kumar"
+    },
+    "email": "rajesh.kumar@example.com",
+    "password": "securepass123",
+    "vehicle": {
+      "color": "White",
+      "plate": "MH-01-AB-1234",
+      "capacity": 4,
+      "vehicleType": "car"
+    }
+  }'
+```
+
+---
+
+### Response
+
+#### Success Response (201 Created)
+
+**Status Code:** `201`
+
+**Response Body:**
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "captain": {
+    "_id": "507f1f77bcf86cd799439011",
+    "fullname": {
+      "firstname": "Rajesh",
+      "lastname": "Kumar"
+    },
+    "email": "rajesh.kumar@example.com",
+    "socketId": null,
+    "status": "inactive",
+    "vehicle": {
+      "color": "White",
+      "plate": "MH-01-AB-1234",
+      "capacity": 4,
+      "vehicleType": "car"
+    },
+    "location": {
+      "lat": null,
+      "lng": null
+    },
+    "__v": 0
+  }
+}
+```
+
+---
+
+#### Error Responses
+
+##### 1. Validation Error (400 Bad Request)
+
+**Status Code:** `400`
+
+**Scenario:** When validation fails (invalid email, short password, invalid vehicle type, etc.)
+
+**Response Body:**
+```json
+{
+  "errors": [
+    {
+      "param": "email",
+      "msg": "Please enter a valid email",
+      "value": "invalid-email"
+    },
+    {
+      "param": "fullname.firstname",
+      "msg": "Firstname must be at least 3 characters long",
+      "value": "Jo"
+    },
+    {
+      "param": "password",
+      "msg": "Password must be at least 6 characters long",
+      "value": "123"
+    },
+    {
+      "param": "vehicle.vehicleType",
+      "msg": "Vehicle type must be car, motorcycle or auto",
+      "value": "truck"
+    }
+  ]
+}
+```
+
+##### 2. Validation Errors - Specific Cases
+
+| Error Message | Cause | Fix |
+|---------------|-------|-----|
+| `Please enter a valid email` | Email is not in valid format | Provide a valid email address (e.g., captain@example.com) |
+| `Firstname must be at least 3 characters long` | First name is less than 3 characters | Ensure firstname has at least 3 characters |
+| `Lastname must be at least 3 characters long` | Last name is less than 3 characters (if provided) | Ensure lastname has at least 3 characters |
+| `Password must be at least 6 characters long` | Password is less than 6 characters | Use a password with minimum 6 characters |
+| `Color must be at least 3 characters long` | Vehicle color is less than 3 characters | Provide a color with at least 3 characters |
+| `Plate must be at least 3 characters long` | License plate is less than 3 characters | Provide a plate number with at least 3 characters |
+| `Capacity must be at least 1` | Vehicle capacity is less than 1 | Set capacity to a minimum of 1 passenger |
+| `Vehicle type must be car, motorcycle or auto` | Invalid vehicle type provided | Use one of: 'car', 'motorcycle', or 'auto' |
+
+##### 3. Duplicate Email (400 Bad Request)
+
+**Status Code:** `400`
+
+**Scenario:** Email already exists in the database
+
+**Response Body:**
+```json
+{
+  "message": "Captain already exists"
+}
+```
+
+##### 4. Missing Required Fields (500 Internal Server Error)
+
+**Status Code:** `500`
+
+**Scenario:** If any required field (firstname, email, password, vehicle details) is missing during captain creation
+
+**Response Body:**
+```json
+{
+  "error": "All fields are required"
+}
+```
+
+---
+
+### Status Codes Reference
+
+| Status Code | Meaning | Scenario |
+|-------------|---------|----------|
+| `201` | Created | Captain successfully registered, token generated |
+| `400` | Bad Request | Validation failed, duplicate email, or invalid data |
+| `500` | Internal Server Error | Missing required fields, database error, or other server-side issues |
+
+---
+
+### Security Features
+
+1. **Password Hashing:** Passwords are hashed using **bcrypt** with salt rounds of 10 before storing in the database
+2. **JWT Token:** Authentication token is generated using JWT with 24-hour expiration and can be used for subsequent authenticated requests
+3. **Email Validation:** Email format is validated and must be unique in the system
+4. **Password Security:** Minimum 6 characters required for password strength
+5. **Vehicle Type Validation:** Only predefined vehicle types ('car', 'motorcycle', 'auto') are allowed
+
+---
+
+### Notes
+
+- The password is never returned in the response (marked as `select: false` in the schema for security)
+- The JWT token should be stored on the client and included in the `Authorization` header for future authenticated requests
+- First name (`firstname`) is required and must have at least 3 characters
+- Last name (`lastname`) is optional but must have at least 3 characters if provided
+- Email must be unique; attempting to register with an existing email will result in an error
+- All vehicle details (color, plate, capacity, vehicleType) are required
+- The initial status of a captain is set to `inactive` by default
+- The location is initially set to null and can be updated later
+
+---
+
+### Example Usage
+
+#### Using JavaScript (Fetch API)
+
+```javascript
+const registerCaptain = async () => {
+  try {
+    const response = await fetch('/captains/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        fullname: {
+          firstname: 'Rajesh',
+          lastname: 'Kumar'
+        },
+        email: 'rajesh.kumar@example.com',
+        password: 'securepass123',
+        vehicle: {
+          color: 'White',
+          plate: 'MH-01-AB-1234',
+          capacity: 4,
+          vehicleType: 'car'
+        }
+      })
+    });
+
+    const data = await response.json();
+    
+    if (response.ok) {
+      console.log('Captain registration successful!');
+      console.log('Token:', data.token);
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('captain', JSON.stringify(data.captain));
+    } else {
+      console.log('Registration failed:', data.message || data.errors);
+    }
+  } catch (error) {
+    console.error('Error:', error);
+  }
+};
+```
+
+#### Using Postman
+
+1. Set request method to **POST**
+2. Enter URL: `http://localhost:3000/captains/register`
+3. Go to **Body** tab, select **raw** and **JSON**
+4. Paste the request body example
+5. Click **Send**
+
+---

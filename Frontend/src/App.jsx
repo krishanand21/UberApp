@@ -11,6 +11,10 @@ import CaptainHome from './pages/CaptainHome'
 import CaptainProtectWrapper from './pages/CaptainProtectWrapper'
 import CaptainLogout from './pages/CaptainLogout'
 import Home from './pages/Home'
+import Riding from './pages/Riding'
+import CaptainRiding from './pages/CaptainRiding'
+
+
 
 
 const App = () => {
@@ -20,8 +24,11 @@ const App = () => {
         <Route path='/' element={<Start/>} />
         <Route path='/login' element={<UserLogin/>} />
         <Route path='/signup' element={<UserSignUp/>} />
+        <Route path='/riding' element={<Riding/>} />
+        <Route path='/captain-riding' element={<CaptainRiding/>} />
         <Route path='/captain-login' element={<CaptainLogin/>} />
         <Route path='/captain-signup' element={<CaptainSignUp/>} />
+
         <Route path='/home' element={
           <UserProtectWrapper>
             <Home />

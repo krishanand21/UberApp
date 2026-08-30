@@ -1,13 +1,13 @@
 import React from "react";
 
-const RidePopUp = ({ setRidePopupPanel, setConfirmRidePopupPanel}) => {
+const RidePopUp = (props) => {
   return (
     <div className="bg-white rounded-t-3xl p-5">
 
       {/* Close Button */}
       <div className="flex justify-center">
         <button
-          onClick={() => setRidePopupPanel(false)}
+          onClick={() => props.setRidePopupPanel(false)}
           className="text-3xl text-gray-400"
         >
           <i className="ri-arrow-down-wide-fill"></i>
@@ -30,7 +30,8 @@ const RidePopUp = ({ setRidePopupPanel, setConfirmRidePopupPanel}) => {
 
           <div>
             <h4 className="font-semibold text-lg">
-              Esther Berry
+              {props.ride?.user?.fullname?.firstname}{" "}
+              {props.ride?.user?.fullname?.lastname}
             </h4>
 
             <div className="flex gap-2 mt-1">
@@ -47,11 +48,11 @@ const RidePopUp = ({ setRidePopupPanel, setConfirmRidePopupPanel}) => {
 
         <div className="text-right">
           <h4 className="font-bold text-xl">
-            ₹69.69
+            ₹{props.ride?.fare}
           </h4>
 
           <p className="text-gray-500">
-            2.2 km
+            {props.ride?.distance}km
           </p>
         </div>
       </div>
@@ -63,7 +64,7 @@ const RidePopUp = ({ setRidePopupPanel, setConfirmRidePopupPanel}) => {
         </p>
 
         <h4 className="text-lg font-medium mt-1">
-          7958 Swift Village
+          {props.ride?.pickup}
         </h4>
       </div>
 
@@ -74,21 +75,26 @@ const RidePopUp = ({ setRidePopupPanel, setConfirmRidePopupPanel}) => {
         </p>
 
         <h4 className="text-lg font-medium mt-1">
-          105 William St, Chicago, US
+          {props.ride?.destination}
         </h4>
       </div>
 
       {/* Buttons */}
       <div className="flex gap-3 mt-8">
         <button
-          onClick={() => setRidePopupPanel(false)}
+          onClick={() => {
+            props.setRidePopupPanel(false);
+          }}
           className="flex-1 py-3 rounded-xl bg-gray-100 text-gray-600 font-semibold"
         >
           Ignore
         </button>
 
         <button
-          onClick={() => setConfirmRidePopupPanel(true)}
+          onClick={() => {
+            props.setRidePopupPanel(false);
+            props.confirmRide();
+          }}
           className="flex-1 py-3 rounded-xl bg-yellow-400 text-black font-semibold"
         >
           Accept

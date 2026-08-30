@@ -11,7 +11,7 @@ router.post('/register', [
         .withMessage('Firstname must be at least 3 characters long'),
 
     body('fullname.lastname')
-        .optional()
+        .optional({ checkFalsy: true })
         .isLength({ min: 3 })
         .withMessage('Lastname must be at least 3 characters long'),
 
@@ -49,5 +49,7 @@ router.post('/login',[
 router.get('/profile',authMiddleware.authCaptain ,captainController.getCaptainProfile);
 
 router.get('/logout',authMiddleware.authCaptain ,captainController.logoutCaptain);
+
+router.put('/toggle-status', authMiddleware.authCaptain, captainController.toggleStatus);
 
 module.exports = router;

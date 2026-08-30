@@ -19,11 +19,15 @@ const CaptainLogout = () => {
       .then((response) => {
         if (response.status === 200) {
           localStorage.removeItem('token')
+          localStorage.removeItem('userId')
+          localStorage.removeItem('userType')
           navigate('/captain-login', { replace: true })
         }
       })
       .catch((error) => {
         localStorage.removeItem('token')
+        localStorage.removeItem('userId')
+        localStorage.removeItem('userType')
         navigate('/captain-login', { replace: true })
       })
   }, [navigate])

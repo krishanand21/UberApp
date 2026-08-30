@@ -31,6 +31,8 @@ const userSignUp = () => {
       const data = response.data; 
       setUser(data.user);
       localStorage.setItem('token', data.token)
+      localStorage.setItem('userId', data.user._id)
+      localStorage.setItem('userType', 'user')
       navigate('/home')
     }
 

@@ -1,16 +1,34 @@
-import React from 'react'
 
-const CaptainDetails = ({setRidePopupPanel}) => {
+import { useContext } from "react"
+import {CaptainDataContext} from '../context/CaptainContext'
+
+
+const CaptainDetails = ({setRidePopupPanel, captainStatus}) => {
+  const {captain} = useContext(CaptainDataContext)
+  const captainFullName = [
+    captain?.fullname?.firstname,
+    captain?.fullname?.lastname
+  ].filter(Boolean).join(' ');
+
   return (
     <div>
         {/* Online Status */}
         <div className="flex justify-between items-center">
-          <h4 className="text-2xl font-semibold">
-            Captain Dashboard
-          </h4>
+          <div>
+            <h4 className="text-2xl font-semibold">
+              Captain Dashboard
+            </h4>
+            <p className="mt-1 text-lg font-medium text-gray-800 capitalize">
+              {captainFullName || 'Captain'}
+            </p>
+          </div>
 
-          <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full">
-            Online
+          <span className={`px-3 py-1 rounded-full font-semibold ${
+            captainStatus === 'active' 
+              ? 'bg-green-100 text-green-700' 
+              : 'bg-red-100 text-red-700'
+          }`}>
+            {captainStatus === 'active' ? 'Online' : 'Offline'}
           </span>
         </div>
 

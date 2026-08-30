@@ -1,15 +1,14 @@
-import React from "react";
 import { MapPin, Square, Wallet } from "lucide-react";
 
-const ConfirmRidePanel = ({setConfirmRidePanel, setVehiclefound, setVehiclePanelOpen,  setWaitingForDriver}) => {
+const ConfirmRidePanel = (props) => {
     return (
         <div className="bg-white p-6 rounded-t-3xl">
             {/* Close Button */}
             <div className="relative">
                 <button
                     onClick={() => {
-                        setConfirmRidePanel(false);
-                        setVehiclePanelOpen(true);
+                        props.setConfirmRidePanel(false);
+                        props.setVehiclePanelOpen(true);
                         
                     }}
                     className="absolute right-0 -top-2 text-3xl text-gray-500 cursor-pointer"
@@ -39,10 +38,10 @@ const ConfirmRidePanel = ({setConfirmRidePanel, setVehiclefound, setVehiclePanel
                     <MapPin size={22} />
                     <div>
                         <h4 className="font-semibold text-lg">
-                            562/11-A
+                            Pickup
                         </h4>
                         <p className="text-gray-500">
-                            Kaikondrahalli, Bengaluru, Karnataka
+                            {props.pickup}
                         </p>
                     </div>
                 </div>
@@ -52,12 +51,10 @@ const ConfirmRidePanel = ({setConfirmRidePanel, setVehiclefound, setVehiclePanel
                     <Square size={18} fill="black" />
                     <div>
                         <h4 className="font-semibold text-lg">
-                            Third Wave Coffee
+                            Destination
                         </h4>
                         <p className="text-gray-500">
-                            17th Cross Rd, PWD Quarters,
-                            1st Sector, HSR Layout,
-                            Bengaluru, Karnataka
+                            {props.destination}
                         </p>
                     </div>
                 </div>
@@ -67,7 +64,7 @@ const ConfirmRidePanel = ({setConfirmRidePanel, setVehiclefound, setVehiclePanel
                     <Wallet size={22} />
                     <div>
                         <h4 className="font-semibold text-lg">
-                            ₹193.20
+                            {props.fare?.[props.vehicleType] ? `₹${props.fare[props.vehicleType]}` : 'Loading...'}
                         </h4>
                         <p className="text-gray-500">
                             Cash Cash
@@ -79,8 +76,9 @@ const ConfirmRidePanel = ({setConfirmRidePanel, setVehiclefound, setVehiclePanel
             {/* Confirm Button */}
             <button
             onClick={()=>{
-                setVehiclefound(true);
-                setConfirmRidePanel(false);
+                props.setVehiclefound(true);
+                props.setConfirmRidePanel(false);
+                props.createRide()
 
             }}
                 className="w-full bg-green-600 text-white font-semibold py-3 rounded-xl mt-6 hover:bg-green-700 transition"

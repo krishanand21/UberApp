@@ -1,22 +1,60 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
+const ConfirmRidePopUp = (props) => {
 
-const ConfirmRidePopUp = (props)=>{
+  const [otp, setOtp] = useState("");
 
-    const [otp, setOtp] = useState("");
-    const submitHandler=(e)=>{
-        e.preventDefault()
+  const navigate = useNavigate();
+
+  const submitHandler = async (e) => {
+    e.preventDefault();
+
+    try {
+
+      const response = await axios.get(
+        `${import.meta.env.VITE_BASE_URL}/rides/start-ride`,
+        {
+          params: {
+            rideId: props.ride._id,
+            otp: otp
+          },
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+          }
+        }
+      );
+
+      console.log("Ride started:", response.data);
+
+      props.setConfirmRidePopupPanel(false);
+      props.setRidePopupPanel(false);
+
+      navigate('/captain-riding', {
+        state: {
+          ride: props.ride
+        }
+      });
+
+    } catch (error) {
+
+      console.error(
+        "Error starting ride:",
+        error.response?.data || error.message
+      );
+
     }
+  };
 
   return (
     <div className="bg-white rounded-t-3xl p-5 flex flex-col h-full">
 
-      
       {/* Rider Info */}
       <div className="flex justify-between items-center bg-yellow-50 p-4 rounded-xl">
 
         <div className="flex items-center gap-3">
+
           <img
             src="https://randomuser.me/api/portraits/women/44.jpg"
             alt=""
@@ -24,109 +62,122 @@ const ConfirmRidePopUp = (props)=>{
           />
 
           <div>
+
             <h4 className="font-semibold text-lg">
-              Esther Berry
+              {props.ride?.user?.fullname?.firstname}{" "}
+              {props.ride?.user?.fullname?.lastname}
             </h4>
 
-            <div className="flex gap-2 mt-1">
-              <span className="bg-yellow-200 text-xs px-2 py-1 rounded-full">
-                ApplePay
-              </span>
-
-              <span className="bg-yellow-200 text-xs px-2 py-1 rounded-full">
-                Discount
-              </span>
-            </div>
           </div>
+
         </div>
 
         <div className="text-right">
+
           <h4 className="font-bold text-xl">
-            ₹69.69
+            ₹{props.ride?.fare}
           </h4>
 
           <p className="text-gray-500">
-            2.2 km
+            {props.ride?.distance} km
           </p>
+
         </div>
+
       </div>
+
 
       {/* Pickup */}
       <div className="mt-5 border-b pb-4">
+
         <p className="text-xs text-gray-400 uppercase">
           Pick Up
         </p>
 
         <h4 className="text-lg font-medium mt-1">
-          7958 Swift Village
+          {props.ride?.pickup}
         </h4>
+
       </div>
+
 
       {/* Drop Off */}
       <div className="mt-4 border-b pb-4">
+
         <p className="text-xs text-gray-400 uppercase">
           Drop Off
         </p>
 
         <h4 className="text-lg font-medium mt-1">
-          105 William St, Chicago, US
+          {props.ride?.destination}
         </h4>
+
       </div>
 
 
-      {/* Fare Details */}
+      {/* Fare */}
       <div className="mt-4">
+
         <p className="text-xs text-gray-400 uppercase mb-3">
           Trip Fare
         </p>
 
         <div className="flex justify-between py-1">
-          <span>Apple Pay</span>
-          <span>₹15.20</span>
+          <span>Distance</span>
+          <span>{props.ride?.distance} km</span>
         </div>
 
         <div className="flex justify-between py-1">
-          <span>Discount</span>
-          <span>₹10.19</span>
+          <span>Duration</span>
+          <span>{props.ride?.duration} min</span>
         </div>
 
         <div className="flex justify-between py-1 font-semibold">
-          <span>Paid Amount</span>
-          <span>₹69.69</span>
+          <span>Total Fare</span>
+          <span>₹{props.ride?.fare}</span>
         </div>
+
       </div>
 
-      {/* Buttons */}
+
+      {/* OTP */}
       <div className="mt-6 w-full">
-  <form onSubmit={(e)=>{
-    submitHandler(e);
-  }}>
-    <input
-    value = {otp}
-    onChange={(e)=>setOtp(e.target.value)}
-      type="text"
-      placeholder="Enter OTP"
-      className="bg-[#eee] px-6 py-4 font-mono text-lg rounded-lg w-full"
-    />
 
-    <Link
-      to="/captain-riding"
-      className="w-full mt-5 flex justify-center bg-green-600 text-white font-semibold p-3 rounded-lg"
-    >
-      Confirm
-    </Link>
+        <form onSubmit={submitHandler}>
 
-    <button
-      onClick={() => {
-        props.setConfirmRidePopupPanel(false);
-        props.setRidePopupPanel(false);
-      }}
-      className="w-full mt-2 bg-red-600 text-white font-semibold p-3 rounded-lg"
-    >
-      Cancel
-    </button>
-  </form>
-</div>
+          <input
+            value={otp}
+            onChange={(e) => setOtp(e.target.value)}
+            type="text"
+            maxLength={6}
+            placeholder="Enter OTP"
+            className="bg-[#eee] px-6 py-4 font-mono text-lg rounded-lg w-full"
+          />
+
+          {/* Confirm */}
+          <button
+            type="submit"
+            className="w-full mt-5 bg-green-600 text-white font-semibold p-3 rounded-lg"
+          >
+            Confirm
+          </button>
+
+          {/* Cancel */}
+          <button
+            type="button"
+            onClick={() => {
+              props.setConfirmRidePopupPanel(false);
+              props.setRidePopupPanel(false);
+            }}
+            className="w-full mt-2 bg-red-600 text-white font-semibold p-3 rounded-lg"
+          >
+            Cancel
+          </button>
+
+        </form>
+
+      </div>
+
     </div>
   );
 };

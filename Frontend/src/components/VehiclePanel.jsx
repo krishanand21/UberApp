@@ -1,40 +1,44 @@
 import React from "react";
 import { UserRound } from "lucide-react";
 
-const vehicles = [
-  {
-    image:
-      "\pngwing.com.png",
-    name: "UberGo",
-    seats: 4,
-    time: "2 mins away • 15:24",
-    description: "Affordable, compact rides",
-    price: "₹193.20",
-  },
-  {
-    image:
-      "https://tse2.mm.bing.net/th/id/OIP.F4Zfq-Q-ndmLz0zUIA8ACgAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",
-    name: "Moto",
-    seats: 1,
-    time: "3 mins away • 15:24",
-    description: "Affordable motorcycle rides",
-    price: "₹65.17",
-  },
 
-  {
-    image:
-      "\pngwing.com (2).png",
-    name: "UberAuto",
-    seats: 3,
-    time: "2 mins away • 15:24",
-    description: "Affordable auto rides",
-    price: "₹118.21",
-  },
-];
 
-const VehiclePanel = ({ setVehiclePanelOpen, setPanelOpen, setConfirmRidePanel }) => {
+const VehiclePanel = ({ setVehiclePanelOpen, setPanelOpen, setConfirmRidePanel, fare, selectVehicle }) => {
+  const vehicles = [
+    {
+      image:
+        "\pngwing.com.png",
+      name: "UberGo",
+      seats: 4,
+      time: "2 mins away • 15:24",
+      description: "Affordable, compact rides",
+      price: fare?.car,
+      vehicleType: "car",
+    },
+    {
+      image:
+        "https://tse2.mm.bing.net/th/id/OIP.F4Zfq-Q-ndmLz0zUIA8ACgAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",
+      name: "Moto",
+      seats: 1,
+      time: "3 mins away • 15:24",
+      description: "Affordable motorcycle rides",
+      price: fare?.motorcycle,
+      vehicleType: "motorcycle",
+    },
+
+    {
+      image:
+        "\pngwing.com (2).png",
+      name: "UberAuto",
+      seats: 3,
+      time: "2 mins away • 15:24",
+      description: "Affordable auto rides",
+      price: fare?.auto,
+      vehicleType: "auto",
+    },
+  ];
   return (
-    <div  className="w-full max-w-md bg-white border rounded border-gray-100">
+    <div className="w-full max-w-md bg-white border rounded border-gray-100">
 
       <div
         onClick={() => {
@@ -47,10 +51,11 @@ const VehiclePanel = ({ setVehiclePanelOpen, setPanelOpen, setConfirmRidePanel }
 
       {vehicles.map((vehicle, index) => (
         <div
-        onClick={() => {
-      setConfirmRidePanel(true);
-      setVehiclePanelOpen(false);
-    }}
+          onClick={() => {
+            selectVehicle(vehicle.vehicleType);
+            setConfirmRidePanel(true);
+            setVehiclePanelOpen(false);
+          }}
           key={index}
           className={`flex items-center justify-between px-4 py-4 mb-2 cursor-pointer  rounded-xl transition border border-gray-100 active:border-black`}
 
@@ -88,7 +93,7 @@ const VehiclePanel = ({ setVehiclePanelOpen, setPanelOpen, setConfirmRidePanel }
 
           {/* Price */}
           <h2 className="font-semibold text-lg">
-            {vehicle.price}
+            {vehicle.price ? `₹${vehicle.price}` : 'Loading...'}
           </h2>
         </div>
       ))}

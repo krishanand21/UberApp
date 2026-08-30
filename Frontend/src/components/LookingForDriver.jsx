@@ -1,14 +1,14 @@
 import React from "react";
 import { MapPin, Square, Wallet } from "lucide-react";
 
-const LookingForDriver = ({setVehiclefound}) => {
+const LookingForDriver = (props) => {
     return (
         <div className="bg-white p-6 rounded-t-3xl">
             {/* Close Button */}
             <div className="relative">
                 <button
                     onClick={() => {
-                        setVehiclefound(false);
+                       props.setVehiclefound(false);
                     }}
                     className="absolute right-0 -top-2 text-3xl text-gray-500 cursor-pointer"
                 >
@@ -37,10 +37,10 @@ const LookingForDriver = ({setVehiclefound}) => {
                     <MapPin size={22} />
                     <div>
                         <h4 className="font-semibold text-lg">
-                            562/11-A
+                            Pickup
                         </h4>
                         <p className="text-gray-500">
-                            Kaikondrahalli, Bengaluru, Karnataka
+                            {props.pickup}
                         </p>
                     </div>
                 </div>
@@ -50,12 +50,10 @@ const LookingForDriver = ({setVehiclefound}) => {
                     <Square size={18} fill="black" />
                     <div>
                         <h4 className="font-semibold text-lg">
-                            Third Wave Coffee
+                            Destination
                         </h4>
                         <p className="text-gray-500">
-                            17th Cross Rd, PWD Quarters,
-                            1st Sector, HSR Layout,
-                            Bengaluru, Karnataka
+                            {props.destination}
                         </p>
                     </div>
                 </div>
@@ -65,7 +63,7 @@ const LookingForDriver = ({setVehiclefound}) => {
                     <Wallet size={22} />
                     <div>
                         <h4 className="font-semibold text-lg">
-                            ₹193.20
+                            ₹{props.fare[props.vehicleType]}
                         </h4>
                         <p className="text-gray-500">
                             Cash Cash

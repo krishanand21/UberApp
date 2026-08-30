@@ -5,20 +5,13 @@
 ### 1. User Registration Endpoint
 
 #### **POST** `/users/register`
-
 ---
 
 ### Description
 This endpoint allows users to register a new account in the UBER application. It validates the provided credentials, hashes the password using bcrypt, creates a new user in the database, and returns a JWT authentication token along with user information.
-
 ---
 
-### Request Method
-- **HTTP Method:** `POST`
-- **Base URL:** `/users`
-- **Endpoint:** `/register`
 - **Full URL:** `POST /users/register`
-
 ---
 
 ### Request Headers
@@ -32,19 +25,16 @@ Content-Type: application/json
 
 The request body must be sent as **JSON** with the following structure:
 
-```json
 {
   "fullname": {
     "firstname": "string (required, minimum 3 characters)",
     "lastname": "string (optional)"
   },
   "email": "string (required, valid email format)",
-  "password": "string (required, minimum 6 characters)"
 }
 ```
 
 #### Field Requirements
-
 | Field | Type | Required | Validation Rules | Description |
 |-------|------|----------|------------------|-------------|
 | `fullname.firstname` | String | ✅ Yes | Min 3 characters | User's first name |
@@ -62,7 +52,6 @@ curl -X POST http://localhost:3000/users/register \
   -d '{
     "fullname": {
       "firstname": "John",
-      "lastname": "Doe"
     },
     "email": "john.doe@example.com",
     "password": "password123"
@@ -77,7 +66,6 @@ curl -X POST http://localhost:3000/users/register \
 
 **Status Code:** `201`
 
-**Response Body:**
 ```json
 {
   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
@@ -120,7 +108,6 @@ curl -X POST http://localhost:3000/users/register \
     },
     {
       "param": "password",
-      "msg": "Cryptographic security requirements dictate min 6 lengths.",
       "value": "123"
     }
   ]
@@ -129,7 +116,6 @@ curl -X POST http://localhost:3000/users/register \
 
 ##### 2. Validation Errors - Specific Cases
 
-| Error Message | Cause | Fix |
 |---------------|-------|-----|
 | `Invalid email` | Email is not in valid format | Provide a valid email address (e.g., user@example.com) |
 | `Minimum length standard violated.` | First name is less than 3 characters | Ensure firstname has at least 3 characters |
@@ -139,18 +125,10 @@ curl -X POST http://localhost:3000/users/register \
 
 **Status Code:** `500`
 
-**Scenario:** If firstname, email, or password is missing during user creation
 
 **Response Body:**
 ```json
-{
-  "error": "All fields are required"
-}
-```
 
-##### 4. Duplicate Email (400/500 depending on implementation)
-
-**Status Code:** `400` or `500`
 
 **Scenario:** Email already exists in the database
 
@@ -244,7 +222,6 @@ const registerUser = async () => {
 5. Click **Send**
 
 ---
-
 ## 2. User Login Endpoint
 
 #### **POST** `/users/login`
@@ -341,7 +318,6 @@ curl -X POST http://localhost:3000/users/login \
 ```json
 {
   "errors": [
-    {
       "param": "email",
       "msg": "Invalid email",
       "value": "invalid-email"
@@ -1710,3 +1686,153 @@ const logoutCaptain = async () => {
 6. Verify response contains `"message": "Logged out"`
 
 ---
+
+## 9. Maps Endpoints
+
+All maps endpoints require:
+
+```http
+Authorization: Bearer <JWT_TOKEN>
+```
+
+### Get Coordinates
+
+#### **GET** `/maps/get-coordinates?address=<address>`
+
+Returns the latitude and longitude for an address.
+
+```bash
+curl "http://localhost:3000/maps/get-coordinates?address=Bengaluru" \
+  -H "Authorization: Bearer <JWT_TOKEN>"
+```
+
+Response:
+
+```json
+{
+  "lat": 12.9716,
+  "lng": 77.5946
+}
+```
+
+### Get Distance and Time
+
+#### **GET** `/maps/get-distance-time?origin=<origin>&destination=<destination>`
+
+Returns route distance and estimated travel time.
+
+```bash
+curl "http://localhost:3000/maps/get-distance-time?origin=Bengaluru&destination=Mysuru" \
+  -H "Authorization: Bearer <JWT_TOKEN>"
+```
+
+Response:
+
+```json
+{
+  "distance": 143.5,
+  "duration": 180.25,
+  "durationText": "3 hr 0 min"
+}
+```
+
+### Get Address Suggestions
+
+#### **GET** `/maps/get-suggestions?input=<text>`
+
+Returns up to five address suggestions. The current service uses OpenStreetMap Nominatim.
+
+```bash
+curl "http://localhost:3000/maps/get-suggestions?input=airport" \
+  -H "Authorization: Bearer <JWT_TOKEN>"
+```
+
+Each suggestion contains fields such as `place_id`, `display_name`, `lat`, and `lon`.
+
+---
+
+## 10. Ride Endpoints
+
+Ride endpoints require a logged-in user token.
+
+### Get Fare
+
+#### **GET** `/rides/get-fare?pickup=<pickup>&destination=<destination>`
+
+Returns fare estimates for each vehicle type. This endpoint exposes only fare values to the client.
+
+```bash
+curl "http://localhost:3000/rides/get-fare?pickup=Bengaluru&destination=Mysuru" \
+  -H "Authorization: Bearer <JWT_TOKEN>"
+```
+
+Response:
+
+```json
+{
+  "auto": 125.5,
+  "car": 210.75,
+  "motorcycle": 95.25
+}
+```
+
+### Create Ride
+
+#### **POST** `/rides/create`
+
+Creates a ride for the authenticated user. The client sends only pickup, destination, and vehicle type. The backend calculates distance and duration internally while creating the ride because those fields are required in the ride model.
+
+Headers:
+
+```http
+Content-Type: application/json
+Authorization: Bearer <JWT_TOKEN>
+```
+
+Body:
+
+```json
+{
+  "pickup": "Bengaluru, Karnataka",
+  "destination": "Mysuru, Karnataka",
+  "vehicleType": "car"
+}
+```
+
+`vehicleType` must be `auto`, `car`, or `motorcycle`.
+
+Do not include `distance`, `duration`, or `fare` in this request body. The server derives them from the pickup, destination, and selected vehicle type.
+
+Ride statuses are:
+
+```text
+pending, accepted, ongoing, completed, cancelled
+```
+
+---
+
+## 11. Environment Configuration
+
+Create `BACKEND/.env` with:
+
+```env
+PORT=3000
+DB_CONNECT=mongodb://127.0.0.1:27017/uber-app
+JWT_SECRET=your_jwt_secret
+GOOGLE_MAPS_API=your_google_maps_api_key
+```
+
+Run the backend with:
+
+```bash
+npm install
+npm start
+```
+
+For development:
+
+```bash
+npm run dev
+```
+
+> Note: `server.js` currently reads `process.env.port` instead of `process.env.PORT`, so it defaults to port `3000` unless the code is corrected.

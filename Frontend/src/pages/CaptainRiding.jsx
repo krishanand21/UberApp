@@ -2,11 +2,16 @@ import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import React, { useRef, useState } from 'react'
 import FinishRide from '../components/FinishRide'
+import { useLocation } from "react-router-dom";
 
 
 const CaptainRiding = () => {
     const [FinishRidePanel, setFinishRidePanel] = useState(false)
     const FinishRidePanelRef = useRef(null)
+    const location = useLocation();
+    const ride = location.state?.ride;
+
+    
 
     useGSAP(() => {
         if (FinishRidePanel) {
@@ -80,6 +85,7 @@ const CaptainRiding = () => {
                 ref={FinishRidePanelRef}
                 className="fixed bottom-0 h-full w-full bg-white rounded-t-3xl z-50 translate-y-full">
                 <FinishRide
+                    ride={ride}
                     setFinishRidePanel={setFinishRidePanel}
                 />
             </div>

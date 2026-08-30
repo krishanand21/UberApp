@@ -1,5 +1,0 @@
-name: Globals
-values:
-  - key: baseurl
-    value: ''
-    enabled: true

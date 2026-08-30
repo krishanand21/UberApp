@@ -18,10 +18,14 @@ const UserLogout = () => {
     }).then((response) => {
       if (response.status === 200) {
         localStorage.removeItem('token')
+        localStorage.removeItem('userId')
+        localStorage.removeItem('userType')
         navigate('/login', { replace: true })
       }
     }).catch(() => {
     localStorage.removeItem('token')
+    localStorage.removeItem('userId')
+    localStorage.removeItem('userType')
     navigate('/login', { replace: true })
   })
   }, [navigate])

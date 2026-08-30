@@ -1,4 +1,4 @@
-import React, { use, useState } from 'react'
+import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom';
 import { CaptainDataContext } from '../context/CaptainContext';
 import axios from 'axios';
@@ -17,12 +17,14 @@ const CaptainSignUp = () => {
   const [vehiclePlate, setVehiclePlate] = useState('');
   const [vehicleCapacity, setVehicleCapacity] = useState('');
   const [vehicleType, setVehicleType] = useState('');
-  const [CaptainData, setCaptainData] = useState({});
+  const [error, setError] = useState('');
 
-  const { captain, setCaptain } = React.useContext(CaptainDataContext);
+  const { setCaptain } = React.useContext(CaptainDataContext);
 
   const submitHandler = async (e)=>{
     e.preventDefault();
+    setError('');
+
     const CaptainData = {
       fullname:{
         firstname:firstName,
@@ -37,23 +39,33 @@ const CaptainSignUp = () => {
         vehicleType:vehicleType
       }
     }
-    const response = await axios.post(`${import.meta.env.VITE_BASE_URL}/captains/register`, CaptainData)
-    if(response.status === 201){
-      const data = response.data; 
-      setCaptain(data.captain);
-      localStorage.setItem('token', data.token)
-      navigate('/captain-home')
-    }    
-    
 
-    setEmail('');
-    setPassword('');
-    setFirstName('');
-    setLastName('');
-    setVehicleColor('');
-    setVehiclePlate('');
-    setVehicleCapacity('');
-    setVehicleType('');
+    try {
+      const response = await axios.post(`${import.meta.env.VITE_BASE_URL}/captains/register`, CaptainData)
+      if(response.status === 201){
+        const data = response.data;
+        setCaptain(data.captain);
+        localStorage.setItem('token', data.token)
+        localStorage.setItem('userId', data.captain._id)
+        localStorage.setItem('userType', 'captain')
+        navigate('/captain-home')
+      }
+
+      setEmail('');
+      setPassword('');
+      setFirstName('');
+      setLastName('');
+      setVehicleColor('');
+      setVehiclePlate('');
+      setVehicleCapacity('');
+      setVehicleType('');
+    } catch (err) {
+      const validationMessage = err.response?.data?.errors?.[0]?.msg;
+      const message = err.response?.data?.message;
+
+      setError(validationMessage || message || 'Captain signup failed');
+      console.error('Captain signup failed:', err.response?.data || err.message);
+    }
   }
 
   return (
@@ -170,6 +182,11 @@ const CaptainSignUp = () => {
           <option value="motorcycle">Motorcycle</option>
           <option value="auto">Auto</option>
         </select>
+        {error && (
+          <p className='text-red-600 text-sm mb-3'>
+            {error}
+          </p>
+        )}
         <button 
           className='font-semibold bg-black text-white text-lg w-full py-2 rounded mb-2'>
           Sign Up

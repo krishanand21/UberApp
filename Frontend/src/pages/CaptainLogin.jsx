@@ -25,6 +25,8 @@ const CaptainLogin = () => {
       const data = response.data; 
       setCaptain(data.captain);
       localStorage.setItem('token', data.token)
+      localStorage.setItem('userId', data.captain._id)
+      localStorage.setItem('userType', 'captain')
       navigate('/captain-home')
     }  
     

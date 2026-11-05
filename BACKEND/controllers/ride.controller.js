@@ -35,7 +35,7 @@ module.exports.createRide = async (req, res) => {
             await mapService.getCaptainsInTheRadius(
                 pickupCoordinates.lat,
                 pickupCoordinates.lng,
-                5
+                20
             );
 
         ride.otp = "";
@@ -147,10 +147,8 @@ module.exports.startRide = async (req, res) => {
 
         sendMessageToSocketId(
             ride.user.socketId,
-            {
-                event: 'ride-started',
-                data: ride
-            }
+            'ride-started',
+            ride
         );
 
         return res.status(200).json(ride);
@@ -184,9 +182,9 @@ module.exports.endRide = async (req, res) => {
 
         sendMessageToSocketId(
             ride.user.socketId,
-                'ride-ended',
-                ride
-            
+            'ride-ended',
+            ride
+
         );
 
         return res.status(200).json(ride);

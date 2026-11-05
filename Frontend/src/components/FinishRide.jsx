@@ -1,15 +1,18 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { useState } from 'react';
+
 
 const FinishRide = (props) => {
 
     const navigate = useNavigate();
+    const [loading, setLoading] = useState(false);
 
     async function endRide() {
 
         try {
-
+            setLoading(true);
             const response = await axios.post(
                 `${import.meta.env.VITE_BASE_URL}/rides/end-ride`,
                 {
@@ -37,6 +40,10 @@ const FinishRide = (props) => {
                 "Error ending ride:",
                 error.response?.data || error.message
             );
+
+        } finally {
+
+            setLoading(false);
 
         }
     }
@@ -159,19 +166,19 @@ const FinishRide = (props) => {
 
             </div>
 
-
-            {/* Finish Ride */}
+            {/* FINISH */}
             <div className="mt-8">
-
                 <button
                     onClick={endRide}
-                    className="w-full text-center bg-green-600 text-white font-semibold py-4 rounded-xl"
+                    disabled={loading}
+                    className="w-full bg-green-600 text-white font-semibold py-4 rounded-xl disabled:opacity-50"
                 >
-                    Finish Ride
+                    {loading
+                        ? "Finishing..."
+                        : "Finish Ride"}
+
                 </button>
-
             </div>
-
         </div>
     );
 };

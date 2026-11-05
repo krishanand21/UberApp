@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 
 const rideSchema = new mongoose.Schema({
+
     user: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
@@ -22,6 +23,36 @@ const rideSchema = new mongoose.Schema({
         required: true
     },
 
+    // =========================
+    // PICKUP COORDINATES
+    // =========================
+
+    pickupLocation: {
+        lat: {
+            type: Number,
+            required: true
+        },
+        lng: {
+            type: Number,
+            required: true
+        }
+    },
+
+    // =========================
+    // DESTINATION COORDINATES
+    // =========================
+
+    destinationLocation: {
+        lat: {
+            type: Number,
+            required: true
+        },
+        lng: {
+            type: Number,
+            required: true
+        }
+    },
+
     fare: {
         type: Number,
         required: true
@@ -29,19 +60,25 @@ const rideSchema = new mongoose.Schema({
 
     status: {
         type: String,
-        enum: ['pending', 'accepted', 'ongoing', 'completed', 'cancelled'],
+        enum: [
+            'pending',
+            'accepted',
+            'ongoing',
+            'completed',
+            'cancelled'
+        ],
         default: 'pending'
     },
 
     duration: {
         type: Number,
         required: true
-    },//in seconds
+    },
 
     distance: {
         type: Number,
         required: true
-    },//in metres
+    },
 
     paymentID: {
         type: String
@@ -54,12 +91,13 @@ const rideSchema = new mongoose.Schema({
     signature: {
         type: String
     },
+
     otp: {
         type: String,
-        select:false,
+        select: false,
         required: true
     }
-    
+
 });
 
 module.exports = mongoose.model('Ride', rideSchema);

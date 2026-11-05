@@ -8,44 +8,58 @@ const ConfirmRidePopUp = (props) => {
 
   const navigate = useNavigate();
 
-  const submitHandler = async (e) => {
+const submitHandler = async (e) => {
+
     e.preventDefault();
 
     try {
 
-      const response = await axios.get(
-        `${import.meta.env.VITE_BASE_URL}/rides/start-ride`,
-        {
-          params: {
-            rideId: props.ride._id,
-            otp: otp
-          },
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`
-          }
-        }
-      );
+        const response = await axios.get(
+            `${import.meta.env.VITE_BASE_URL}/rides/start-ride`,
+            {
+                params: {
+                    rideId: props.ride._id,
+                    otp: otp
+                },
 
-      console.log("Ride started:", response.data);
+                headers: {
+                    Authorization:
+                        `Bearer ${localStorage.getItem("token")}`
+                }
+            }
+        );
 
-      props.setConfirmRidePopupPanel(false);
-      props.setRidePopupPanel(false);
 
-      navigate('/captain-riding', {
-        state: {
-          ride: props.ride
-        }
-      });
+        console.log(
+            "Ride started:",
+            response.data
+        );
+
+
+        props.setConfirmRidePopupPanel(false);
+
+        props.setRidePopupPanel(false);
+
+
+        // IMPORTANT
+        navigate("/captain-riding", {
+            state: {
+                ride: response.data
+            }
+        });
+
 
     } catch (error) {
 
-      console.error(
-        "Error starting ride:",
-        error.response?.data || error.message
-      );
+        console.error(
+            "Error starting ride:",
+            error.response?.data ||
+            error.message
+        );
 
     }
-  };
+
+};
 
   return (
     <div className="bg-white rounded-t-3xl p-5 flex flex-col h-full">
